@@ -13,6 +13,7 @@ from trackers.generic_git import GenericGitTracker
 async def run_trackers():
     saved_tags = load_saved_tags()
     new_keys = set()
+    notified = 0
 
     trackers = [
         AOSPTracker(),
@@ -28,13 +29,17 @@ async def run_trackers():
 
     for tracker_results in results:
         for key, message in tracker_results:
-            await notifier.send_message(message)
+            if message is not None:
+                await notifier.send_message(message)
+                notified += 1
             new_keys.add(key)
 
     if new_keys:
         all_tags = saved_tags.union(new_keys)
         save_tags(all_tags)
-        logger.info(f"Detected {len(new_keys)} new updates.")
+
+    if notified:
+        logger.info(f"Detected {notified} new updates.")
     else:
         logger.info("No new updates detected.")
 
