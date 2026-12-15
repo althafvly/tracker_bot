@@ -1,6 +1,6 @@
 beautifulsoup4==4.15.0
 certifi==2026.11.20
-charset-normalizer==3.5.2
+charset-normalizer==3.5.3
 idna==3.20
 packaging==26.4
 pyaes==1.6.1
