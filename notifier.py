@@ -1,6 +1,8 @@
+import json
 import requests
 import logging
 from telethon import TelegramClient
+from utils import Notification
 from config import (
     TG_USER_ENABLED, TG_API_ID, TG_API_HASH, TG_USER_TARGETS,
     BOT_TOKEN, CHAT_ID, TELEGRAM_SESSION_FILE
@@ -22,10 +24,19 @@ class TelegramNotifier:
         if self.telethon_client:
             await self.telethon_client.start()
 
-    async def send_message(self, text: str):
+    async def send_message(self, message):
+        # Only bots can send buttons, so user accounts get the link in the text
+        if isinstance(message, Notification):
+            text = message.text
+            link_text = message.with_link()
+            reply_markup = json.dumps({"inline_keyboard": [[{"text": message.link_text, "url": message.url}]]})
+        else:
+            text = link_text = message
+            reply_markup = None
+
         # --- USER ACCOUNT MODE ---
         if TG_USER_ENABLED and self.telethon_client:
-            text_with_footer = text + "\n\n—\n🤖 <i>This is an automated message.</i>"
+            text_with_footer = link_text + "\n\n<i>Sent automatically by TrackerBot</i>"
             targets = [c.strip() for c in TG_USER_TARGETS.split(",") if c.strip()]
 
             for target in targets:
@@ -62,6 +73,8 @@ class TelegramNotifier:
                 "parse_mode": "HTML",
                 "disable_web_page_preview": True,
             }
+            if reply_markup:
+                payload["reply_markup"] = reply_markup
             try:
                 response = requests.post(url, data=payload)
                 response.raise_for_status()

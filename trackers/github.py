@@ -3,6 +3,7 @@ import logging
 from typing import List, Optional, Set, Tuple
 from .base import BaseTracker
 from config import GITHUB_REPOS, GITHUB_TOKEN, GITHUB_API_URL
+from utils import format_update
 
 logger = logging.getLogger("trackerbot.trackers.github")
 
@@ -48,7 +49,7 @@ class GitHubTracker(BaseTracker):
                         updates.append((key, None))
                         continue
                     repo_url = f"https://github.com/{repo}/releases/tag/{tag}"
-                    message = f'🐙 <b>GitHub:</b> New tag <code>{tag}</code> in <b>{repo}</b>\n🔗 <a href="{repo_url}">Check Here</a>'
+                    message = format_update("🐙", "New GitHub tag", tag, repo_url, "View on GitHub", repo=repo)
                     updates.append((key, message))
             except Exception as e:
                 logger.error(f"Failed to fetch GitHub tags for {repo}: {e}")

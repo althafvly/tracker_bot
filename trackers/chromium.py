@@ -4,6 +4,7 @@ from packaging.version import Version
 from typing import List, Set, Tuple
 from .base import BaseTracker
 from config import CHROMIUM_DASH_URL
+from utils import format_update
 
 logger = logging.getLogger("trackerbot.trackers.chromium")
 
@@ -24,10 +25,7 @@ class ChromiumTracker(BaseTracker):
                     key = f"CHROMIUM_ANDROID:{latest_version}"
                     if key not in saved_tags:
                         url = f"https://chromium.googlesource.com/chromium/src/+/refs/tags/{latest_version}"
-                        message = (
-                            f'🌐 <b>Chromium:</b> New Android Stable version <code>{latest_version}</code>\n'
-                            f'🔗 <a href="{url}">Check Here</a>'
-                        )
+                        message = format_update("🌐", "New Chromium Stable for Android", latest_version, url, "View in Chromium source")
                         return [(key, message)]
 
         except Exception as e:

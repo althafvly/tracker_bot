@@ -6,6 +6,7 @@ import re
 from typing import List, Set, Tuple
 from .base import BaseTracker
 from config import AOSP_REFS_URL, AOSP_BASE_URL
+from utils import format_update
 
 logger = logging.getLogger("trackerbot.trackers.aosp")
 
@@ -58,14 +59,14 @@ class AOSPTracker(BaseTracker):
             key = f"AOSP:{tag}"
             if key not in saved_tags:
                 url = f"{AOSP_BASE_URL}+/{'refs/tags/' + tag}"
-                message = f'📱 <b>AOSP:</b> New tag <code>{tag}</code> detected!\n🔗 <a href="{url}">Check Here</a>'
+                message = format_update("🤖", "New AOSP tag", tag, url, "View in AOSP")
                 updates.append((key, message))
 
         for branch in sorted(set(branches)):
             key = f"AOSP:{branch}"
             if key not in saved_tags:
                 url = f"{AOSP_BASE_URL}+/{'refs/heads/' + branch}"
-                message = f'📱 <b>AOSP:</b> New branch <code>{branch}</code> detected!\n🔗 <a href="{url}">Check Here</a>'
+                message = format_update("🤖", "New AOSP branch", branch, url, "View in AOSP", ref_icon="🌿")
                 updates.append((key, message))
 
         return updates

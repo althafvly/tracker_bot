@@ -4,6 +4,7 @@ import logging
 from typing import List, Set, Tuple
 from .base import BaseTracker
 from config import GITLAB_REPOS, GITLAB_TOKEN, GITLAB_API_URL
+from utils import format_update
 
 logger = logging.getLogger("trackerbot.trackers.gitlab")
 
@@ -33,7 +34,7 @@ class GitLabTracker(BaseTracker):
                     key = f"GITLAB:{repo}:{tag}"
                     if key not in saved_tags:
                         repo_url = f"https://gitlab.com/{repo}/-/tags/{tag}"
-                        message = f'🦊 <b>GitLab:</b> New tag <code>{tag}</code> in <b>{repo}</b>\n🔗 <a href="{repo_url}">Check Here</a>'
+                        message = format_update("🦊", "New GitLab tag", tag, repo_url, "View on GitLab", repo=repo)
                         updates.append((key, message))
             except Exception as e:
                 logger.error(f"Failed to fetch GitLab tags for {repo}: {e}")

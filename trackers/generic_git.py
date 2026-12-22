@@ -3,7 +3,7 @@ import logging
 from typing import List, Set, Tuple
 from .base import BaseTracker
 from config import GENERIC_GIT_REPOS
-from utils import safe_version_parse
+from utils import safe_version_parse, format_update
 
 logger = logging.getLogger("trackerbot.trackers.generic_git")
 
@@ -41,6 +41,7 @@ class GenericGitTracker(BaseTracker):
                 if key not in saved_tags:
                     display_url = repo_url
                     project_name = repo_url
+                    link_text = "View repository"
 
                     # Special handling for SourceForge
                     if "git.code.sf.net" in repo_url:
@@ -49,11 +50,9 @@ class GenericGitTracker(BaseTracker):
                             project = parts[4]
                             project_name = project
                             display_url = f"https://sourceforge.net/p/{project}/code/ci/{latest_tag}/tree/"
+                            link_text = "View on SourceForge"
 
-                    message = (
-                        f'🏷️ <b>Git Tag:</b> New tag <code>{latest_tag}</code> in <b>{project_name}</b>\n'
-                        f'🔗 <a href="{display_url}">Check Here</a>'
-                    )
+                    message = format_update("🌱", "New Git tag", latest_tag, display_url, link_text, repo=project_name)
                     updates.append((key, message))
 
             except Exception as e:
